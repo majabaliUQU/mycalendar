@@ -1,0 +1,1348 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تقويم المدى الذكي - ميلادي وهجري</title>
+    <!-- خط Cairo العربي الأنيق -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <!-- مكتبة Tailwind CSS للتنسيق العصري -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Cairo', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* تخصيص أشرطة التمرير بشكل أنيق */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        /* إخفاء أسهم المدخلات الرقمية في بعض المتصفحات */
+        input[type="time"]::-webkit-calendar-picker-indicator {
+            cursor: pointer;
+            filter: invert(0.5);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen font-sans antialiased">
+
+    <!-- لوحة الملاحة العلوية -->
+    <header class="bg-indigo-900 text-white shadow-lg border-b border-indigo-950 sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="bg-emerald-500 p-2.5 rounded-xl shadow-md text-slate-900">
+                    <!-- أيقونة تقويم بدقة عالية -->
+                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-xl font-extrabold tracking-wide">تَقْوِيم المَدَى الذَّكِي</h1>
+                    <p class="text-xs text-indigo-200">دمج التواريخ الميلادية والهجرية وجدول المواعيد الفوري</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-2 bg-indigo-950/50 p-1.5 rounded-lg border border-indigo-800/60 text-sm">
+                <span class="px-3 py-1 bg-indigo-800 rounded text-indigo-100 font-semibold" id="header-today-greg">...</span>
+                <span class="text-indigo-300">|</span>
+                <span class="px-3 py-1 text-emerald-300 font-semibold" id="header-today-hijri">...</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 py-6">
+        <!-- قسم تحديد نطاق المدى للتقويم -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 mb-6">
+            <h2 class="text-lg font-bold text-slate-900 mb-4 flex items-center gap-2">
+                <span class="w-2.5 h-6 bg-emerald-500 rounded-full inline-block"></span>
+                إعداد النطاق الزمني للتقويم (ميلادي)
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4 items-end">
+                <div>
+                    <label for="start-date" class="block text-sm font-semibold text-slate-700 mb-1.5">تاريخ البداية:</label>
+                    <input type="date" id="start-date" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none text-slate-900 font-medium transition" />
+                </div>
+                <div>
+                    <label for="end-date" class="block text-sm font-semibold text-slate-700 mb-1.5">تاريخ النهاية:</label>
+                    <input type="date" id="end-date" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none text-slate-900 font-medium transition" />
+                </div>
+                <div>
+                    <button onclick="applyDateRange()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 px-4 rounded-xl shadow-md transition-all duration-150 flex items-center justify-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 1121.21 12H18M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path>
+                        </svg>
+                        توليد وتحديث التقويم
+                    </button>
+                </div>
+                <div class="flex justify-end lg:col-span-1 md:col-span-3">
+                    <button onclick="openAddEventModal()" class="w-full md:w-auto bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 px-6 rounded-xl shadow-md transition-all duration-150 flex items-center justify-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                        </svg>
+                        إضافة موعد جديد
+                    </button>
+                </div>
+            </div>
+            
+            <!-- تنبيه بالحدود -->
+            <div id="range-summary" class="mt-4 text-xs font-semibold text-slate-500 bg-slate-100 px-4 py-2 rounded-lg flex items-center gap-2">
+                <span class="inline-block w-2 h-2 rounded-full bg-indigo-500"></span>
+                <span>النطاق النشط حالياً: </span>
+                <span id="active-range-text" class="text-indigo-900 font-bold">...</span>
+            </div>
+        </section>
+
+        <!-- أدوات التحكم في العرض والتبديل -->
+        <div class="flex flex-col lg:flex-row justify-between items-center gap-4 mb-6">
+            <!-- خيارات العرض (Views) -->
+            <div class="bg-white p-1 rounded-2xl border border-slate-200 shadow-sm flex w-full lg:w-auto overflow-x-auto">
+                <button onclick="switchView('day')" id="btn-view-day" class="flex-1 lg:flex-none px-6 py-2.5 text-sm font-bold rounded-xl transition duration-150">اليوم</button>
+                <button onclick="switchView('week')" id="btn-view-week" class="flex-1 lg:flex-none px-6 py-2.5 text-sm font-bold rounded-xl transition duration-150">الأسبوع</button>
+                <button onclick="switchView('month')" id="btn-view-month" class="flex-1 lg:flex-none px-6 py-2.5 text-sm font-bold rounded-xl transition duration-150">الشهر</button>
+                <button onclick="switchView('duration')" id="btn-view-duration" class="flex-1 lg:flex-none px-6 py-2.5 text-sm font-bold rounded-xl transition duration-150">المدة كاملة</button>
+            </div>
+
+            <!-- التنقل السريع بين التواريخ بناءً على العرض النشط -->
+            <div class="flex items-center gap-3 bg-white px-4 py-2 rounded-2xl border border-slate-200 shadow-sm w-full lg:w-auto justify-between lg:justify-start">
+                <button onclick="navigateDate(-1)" class="p-2 hover:bg-slate-100 rounded-xl transition text-slate-600">
+                    <svg class="w-5 h-5 transform rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                    </svg>
+                </button>
+                
+                <div class="text-center font-bold text-slate-800" id="current-view-title">
+                    تحميل التقويم...
+                </div>
+                
+                <button onclick="navigateDate(1)" class="p-2 hover:bg-slate-100 rounded-xl transition text-slate-600">
+                    <svg class="w-5 h-5 transform rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- مساحة عرض الجداول (Dynamic Render Area) -->
+        <div id="calendar-workspace" class="bg-white rounded-3xl shadow-md border border-slate-200 p-6 min-h-[450px]">
+            <!-- سيتم حقن العروض هنا برمجياً -->
+        </div>
+    </main>
+
+    <!-- نافذة منبثقة لإضافة/تعديل موعد -->
+    <div id="event-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center z-50 hidden p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full shadow-2xl border border-slate-100 overflow-hidden transform scale-95 transition-all duration-200">
+            <!-- الهيدر للمودال -->
+            <div class="bg-indigo-900 text-white p-5 flex justify-between items-center">
+                <div>
+                    <h3 id="modal-title" class="text-lg font-bold">إضافة موعد جديد</h3>
+                    <p class="text-xs text-indigo-200">سيتم ربط هذا الموعد بالتواريخ الهجرية تلقائياً</p>
+                </div>
+                <button onclick="closeEventModal()" class="text-indigo-200 hover:text-white transition">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+            
+            <!-- الفورم -->
+            <form id="event-form" onsubmit="saveEvent(event)" class="p-6 space-y-4">
+                <input type="hidden" id="event-id">
+                
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1">عنوان الموعد <span class="text-red-500">*</span></label>
+                    <input type="text" id="event-title" required placeholder="مثال: اجتماع مجلس الإدارة، موعد طبي، إلخ" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none font-medium text-slate-800">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1">تاريخ الموعد <span class="text-red-500">*</span></label>
+                        <input type="date" id="event-date" required class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none font-medium text-slate-800">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1">اللون المميز (تباين عالي) <span class="text-red-500">*</span></label>
+                        <select id="event-color" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none font-bold text-slate-800">
+                            <option value="indigo" class="text-indigo-600 font-bold">🔵 أزرق داكن (رسمي)</option>
+                            <option value="emerald" class="text-emerald-600 font-bold">🟢 أخضر زمردي (حيوي)</option>
+                            <option value="rose" class="text-rose-600 font-bold">🔴 أحمر وردي (هام وعاجل)</option>
+                            <option value="amber" class="text-amber-600 font-bold">🟡 أصفر عنبري (تنبيه)</option>
+                            <option value="purple" class="text-purple-600 font-bold">🟣 بنفسجي (شخصي)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1">وقت البدء <span class="text-red-500">*</span></label>
+                        <input type="time" id="event-start-time" required class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none font-medium text-slate-800">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1">وقت الانتهاء <span class="text-red-500">*</span></label>
+                        <input type="time" id="event-end-time" required class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none font-medium text-slate-800">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1">تفاصيل / ملاحظات إضافية</label>
+                    <textarea id="event-notes" rows="3" placeholder="اكتب أي ملاحظات أو تفاصيل للموعد هنا..." class="w-full px-4 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none text-slate-800 font-medium"></textarea>
+                </div>
+
+                <!-- إشعار الملاءمة لنطاق التاريخ -->
+                <div id="modal-validation-warning" class="hidden text-xs text-rose-600 bg-rose-50 border border-rose-100 p-3 rounded-lg font-semibold">
+                    تنبيه: تاريخ الموعد يقع خارج حدود نطاق التقويم المختار! سيتم تمديد النطاق تلقائياً لتتمكن من رؤيته.
+                </div>
+
+                <div class="flex gap-3 justify-end pt-4 border-t border-slate-100">
+                    <button type="button" onclick="closeEventModal()" class="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold rounded-xl transition">إلغاء</button>
+                    <button type="submit" class="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl shadow-md transition">حفظ الموعد</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- نافذة منبثقة تفصيلية للموعد المضاف مع خيارات التصدير والمزامنة -->
+    <div id="event-details-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center z-50 hidden p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl border border-slate-100 overflow-hidden transform scale-95 transition-all duration-200">
+            <!-- ترويسة تفاصيل الموعد برأسية ملونة متغيرة حسب لون الموعد -->
+            <div id="details-header" class="p-6 text-white relative">
+                <button onclick="closeDetailsModal()" class="absolute top-4 left-4 text-white/80 hover:text-white transition">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+                <div class="mt-4">
+                    <span id="details-color-badge" class="px-3 py-1 rounded-full text-xs font-black tracking-wider uppercase bg-white/20 text-white">موعد</span>
+                    <h3 id="details-title" class="text-2xl font-black mt-2 leading-tight">اسم الموعد</h3>
+                </div>
+            </div>
+
+            <!-- محتوى التفاصيل -->
+            <div class="p-6 space-y-6">
+                <!-- أوقات وتواريخ الموعد بالتفصيل -->
+                <div class="space-y-3.5">
+                    <div class="flex items-start gap-3">
+                        <div class="bg-slate-100 p-2 rounded-lg text-slate-600">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                            </svg>
+                        </div>
+                        <div>
+                            <p class="text-xs text-slate-400 font-bold">التاريخ الميلادي</p>
+                            <p id="details-greg-date" class="font-bold text-slate-800">الاثنين، 15 يونيو 2026م</p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-start gap-3">
+                        <div class="bg-emerald-50 p-2 rounded-lg text-emerald-600">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707m0-12.728l.707.707m12.728 12.728l.707.707M12 8a4 4 0 100 8 4 4 0 000-8z"></path>
+                            </svg>
+                        </div>
+                        <div>
+                            <p class="text-xs text-emerald-600 font-bold">التاريخ الهجري المقابل</p>
+                            <p id="details-hijri-date" class="font-bold text-emerald-800">30 ذو القعدة 1447هـ</p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-start gap-3">
+                        <div class="bg-slate-100 p-2 rounded-lg text-slate-600">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                        </div>
+                        <div>
+                            <p class="text-xs text-slate-400 font-bold">الوقت المحدد</p>
+                            <p id="details-time-range" class="font-bold text-slate-800">09:00 ص - 10:30 ص</p>
+                        </div>
+                    </div>
+
+                    <!-- ملاحظات -->
+                    <div id="details-notes-box" class="flex items-start gap-3 border-t border-slate-100 pt-3">
+                        <div class="bg-slate-100 p-2 rounded-lg text-slate-600">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                            </svg>
+                        </div>
+                        <div class="flex-1">
+                            <p class="text-xs text-slate-400 font-bold">الملاحظات والوصف</p>
+                            <p id="details-notes" class="text-slate-600 text-sm mt-1 whitespace-pre-line leading-relaxed">لا توجد ملاحظات.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- خيارات الإضافة للتقاويم الخارجية (Google & Apple/Mac) -->
+                <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200/80 space-y-3">
+                    <h4 class="text-xs font-extrabold text-slate-500 uppercase tracking-wider">إضافة وتصدير التقويم:</h4>
+                    <div class="grid grid-cols-2 gap-2">
+                        <!-- تصدير لقوقل -->
+                        <a id="btn-export-google" target="_blank" class="flex items-center justify-center gap-2 bg-white border border-slate-200 hover:border-indigo-200 hover:bg-slate-100 text-slate-700 font-bold py-2 px-3 rounded-xl text-xs transition shadow-sm">
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
+                                <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+                                <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z" fill="#FBBC05"/>
+                                <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z" fill="#EA4335"/>
+                            </svg>
+                            تقويم قوقل
+                        </a>
+                        <!-- تنزيل ملف ICS لأجهزة ماك وأبل -->
+                        <button id="btn-export-mac" class="flex items-center justify-center gap-2 bg-white border border-slate-200 hover:border-indigo-200 hover:bg-slate-100 text-slate-700 font-bold py-2 px-3 rounded-xl text-xs transition shadow-sm">
+                            <svg class="w-4 h-4 text-slate-700" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+                            </svg>
+                            تقويم Apple / Mac
+                        </button>
+                    </div>
+                </div>
+
+                <!-- أزرار الإجراءات (تعديل وحذف) -->
+                <div class="flex gap-2.5 pt-4 border-t border-slate-100">
+                    <button id="btn-edit-event" class="flex-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-extrabold py-2.5 px-4 rounded-xl transition text-center text-sm flex items-center justify-center gap-2">
+                        تعديل الموعد
+                    </button>
+                    <button id="btn-delete-event" class="flex-1 bg-rose-50 hover:bg-rose-100 text-rose-700 font-extrabold py-2.5 px-4 rounded-xl transition text-center text-sm flex items-center justify-center gap-2">
+                        حذف
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- كود الجافا سكربت التفاعلي للتحكم الكامل في الحالة والتقويم -->
+    <script>
+        // إعداد الحالة الافتراضية
+        let state = {
+            startDate: '', // تاريخ البداية ميلادي
+            endDate: '',   // تاريخ النهاية ميلادي
+            currentView: 'month', // العرض النشط: 'day', 'week', 'month', 'duration'
+            selectedDate: null,  // التاريخ المحدد للتنقل (كائن Date)
+            events: [] // قائمة المواعيد
+        };
+
+        // مصفوفة الأيام باللغة العربية مع مراعاة أن الأسبوع يبدأ من الأحد
+        const ARABIC_WEEKDAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+        const ARABIC_MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+
+        // إعدادات تباين ألوان المواعيد لضمان قراءة ممتازة
+        const COLOR_MAP = {
+            indigo: {
+                bg: 'bg-indigo-600',
+                hover: 'hover:bg-indigo-700',
+                border: 'border-indigo-800',
+                text: 'text-white',
+                lightBg: 'bg-indigo-50',
+                lightText: 'text-indigo-900',
+                lightBorder: 'border-indigo-200'
+            },
+            emerald: {
+                bg: 'bg-emerald-600',
+                hover: 'hover:bg-emerald-700',
+                border: 'border-emerald-800',
+                text: 'text-white',
+                lightBg: 'bg-emerald-50',
+                lightText: 'text-emerald-900',
+                lightBorder: 'border-emerald-200'
+            },
+            rose: {
+                bg: 'bg-rose-600',
+                hover: 'hover:bg-rose-700',
+                border: 'border-rose-800',
+                text: 'text-white',
+                lightBg: 'bg-rose-50',
+                lightText: 'text-rose-900',
+                lightBorder: 'border-rose-200'
+            },
+            amber: {
+                bg: 'bg-amber-500',
+                hover: 'hover:bg-amber-600',
+                border: 'border-amber-700',
+                text: 'text-slate-900',
+                lightBg: 'bg-amber-50',
+                lightText: 'text-amber-900',
+                lightBorder: 'border-amber-200'
+            },
+            purple: {
+                bg: 'bg-purple-600',
+                hover: 'hover:bg-purple-700',
+                border: 'border-purple-800',
+                text: 'text-white',
+                lightBg: 'bg-purple-50',
+                lightText: 'text-purple-900',
+                lightBorder: 'border-purple-200'
+            }
+        };
+
+        // عند تحميل المستند بالكامل
+        window.onload = function() {
+            initApp();
+        };
+
+        // دالة التهيئة والبدء
+        function initApp() {
+            // إعداد التواريخ الافتراضية إذا لم تكن مخزنة (البداية اليوم، والنهاية بعد 30 يوماً)
+            const today = new Date();
+            const defaultStart = formatDateToYYYYMMDD(today);
+            
+            const nextMonth = new Date();
+            nextMonth.setDate(today.getDate() + 30);
+            const defaultEnd = formatDateToYYYYMMDD(nextMonth);
+
+            // استعادة البيانات من LocalStorage إن وجدت
+            const savedEvents = localStorage.getItem('smart_calendar_events');
+            const savedStart = localStorage.getItem('smart_calendar_start');
+            const savedEnd = localStorage.getItem('smart_calendar_end');
+            const savedView = localStorage.getItem('smart_calendar_view');
+
+            state.startDate = savedStart || defaultStart;
+            state.endDate = savedEnd || defaultEnd;
+            state.currentView = savedView || 'month';
+            state.selectedDate = new Date(state.startDate);
+            
+            if (savedEvents) {
+                state.events = JSON.parse(savedEvents);
+            } else {
+                // مواعيد وهمية أولية لجعل التقويم نابضاً بالحياة فوراً
+                const mockDate1 = new Date();
+                mockDate1.setDate(today.getDate() + 2);
+                const mockDate2 = new Date();
+                mockDate2.setDate(today.getDate() + 7);
+
+                state.events = [
+                    {
+                        id: 'mock-1',
+                        title: 'التدشين الرسمي لمنصة التقويم',
+                        date: formatDateToYYYYMMDD(today),
+                        startTime: '09:00',
+                        endTime: '11:00',
+                        color: 'emerald',
+                        notes: 'مراجعة الميزات والتحقق من المزامنة مع تقويم جوجل'
+                    },
+                    {
+                        id: 'mock-2',
+                        title: 'اجتماع ربع سنوي لتخطيط الأهداف',
+                        date: formatDateToYYYYMMDD(mockDate1),
+                        startTime: '13:00',
+                        endTime: '14:30',
+                        color: 'indigo',
+                        notes: 'مناقشة خطة تمديد المشروع وجدول مواعيد العمل.'
+                    },
+                    {
+                        id: 'mock-3',
+                        title: 'ورشة عمل: أساسيات تكنولوجيا الويب',
+                        date: formatDateToYYYYMMDD(mockDate2),
+                        startTime: '15:00',
+                        endTime: '17:00',
+                        color: 'purple',
+                        notes: 'الحديث عن التوافقية والتصميم التفاعلي عالي التباين.'
+                    }
+                ];
+                saveEventsToStorage();
+            }
+
+            // تحديث الحقول في الواجهة
+            document.getElementById('start-date').value = state.startDate;
+            document.getElementById('end-date').value = state.endDate;
+
+            // ملء ترويسة اليوم الحالية في الهيدر
+            const headerGregSpan = document.getElementById('header-today-greg');
+            const headerHijriSpan = document.getElementById('header-today-hijri');
+            headerGregSpan.innerText = formatDateDual(today).gregString;
+            headerHijriSpan.innerText = formatDateDual(today).hijriString;
+
+            // تحديث نطاق التواريخ وعرض التقويم
+            updateRangeUI();
+            renderCalendar();
+        }
+
+        // حفظ التواريخ المحددة والبدء
+        function applyDateRange() {
+            const startVal = document.getElementById('start-date').value;
+            const endVal = document.getElementById('end-date').value;
+
+            if (!startVal || !endVal) {
+                showSimpleAlert("يرجى ملء تاريخ البدء وتاريخ الانتهاء بشكل صحيح.");
+                return;
+            }
+
+            if (new Date(startVal) > new Date(endVal)) {
+                showSimpleAlert("خطأ: يجب أن يكون تاريخ البداية قبل أو يطابق تاريخ النهاية.");
+                return;
+            }
+
+            state.startDate = startVal;
+            state.endDate = endVal;
+            state.selectedDate = new Date(startVal); // إعادة تعيين لتبدأ الرؤية من البداية
+
+            localStorage.setItem('smart_calendar_start', startVal);
+            localStorage.setItem('smart_calendar_end', endVal);
+
+            updateRangeUI();
+            renderCalendar();
+        }
+
+        // تحديث النص الدليلي للنطاق النشط
+        function updateRangeUI() {
+            const startD = new Date(state.startDate);
+            const endD = new Date(state.endDate);
+
+            const startText = formatDateDual(startD);
+            const endText = formatDateDual(endD);
+
+            document.getElementById('active-range-text').innerText = 
+                `من [ ${startText.gregString} - هـ: ${startText.hijriString} ] إلى [ ${endText.gregString} - هـ: ${endText.hijriString} ]`;
+        }
+
+        // تبديل نوع عرض التقويم
+        function switchView(viewName) {
+            state.currentView = viewName;
+            localStorage.setItem('smart_calendar_view', viewName);
+            renderCalendar();
+        }
+
+        // تحديث أزرار العرض النشط في الواجهة
+        function updateActiveViewTabs() {
+            const views = ['day', 'week', 'month', 'duration'];
+            views.forEach(v => {
+                const btn = document.getElementById(`btn-view-${v}`);
+                if (v === state.currentView) {
+                    btn.className = "flex-1 lg:flex-none px-6 py-2.5 text-sm font-black rounded-xl bg-indigo-900 text-white shadow-sm";
+                } else {
+                    btn.className = "flex-1 lg:flex-none px-6 py-2.5 text-sm font-semibold rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100";
+                }
+            });
+        }
+
+        // التنقل الزمني للأزرار (اليوم، الأسبوع، الشهر)
+        function navigateDate(direction) {
+            const curr = new Date(state.selectedDate);
+            if (state.currentView === 'day') {
+                curr.setDate(curr.getDate() + direction);
+            } else if (state.currentView === 'week') {
+                curr.setDate(curr.getDate() + (direction * 7));
+            } else if (state.currentView === 'month') {
+                curr.setMonth(curr.getMonth() + direction);
+            } else if (state.currentView === 'duration') {
+                // لا يوجد ملاحة حرة في عرض المدة كاملة لأنها ثابتة
+                showSimpleAlert("عرض 'المدة كاملة' يشمل النطاق الزمني بالكامل دفعة واحدة.");
+                return;
+            }
+
+            // التحقق من البقاء ضمن الحدود العامة المتاحة تقريبياً أو السماح مع تنبيه
+            state.selectedDate = curr;
+            renderCalendar();
+        }
+
+        // تحويل كائن تاريخ لجملة مزدوجة ميلادي وهجري
+        function formatDateDual(dateObj) {
+            if (!dateObj || isNaN(dateObj.getTime())) return { gregString: '', hijriString: '' };
+            
+            // التاريخ الميلادي المنسق
+            const gregDay = dateObj.getDate();
+            const gregMonth = ARABIC_MONTHS[dateObj.getMonth()];
+            const gregYear = dateObj.getFullYear();
+            const weekday = ARABIC_WEEKDAYS[dateObj.getDay()];
+            const gregString = `${weekday}، ${gregDay} ${gregMonth} ${gregYear}`;
+
+            // استخدام مكتبة Intl لإنتاج تنسيق هجري دقيق ومعتمد
+            let hijriString = '';
+            try {
+                const formatter = new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura', {
+                    day: 'numeric',
+                    month: 'long',
+                    year: 'numeric'
+                });
+                hijriString = formatter.format(dateObj);
+            } catch (e) {
+                hijriString = 'خطأ في الحساب';
+            }
+
+            return { gregString, hijriString, weekday };
+        }
+
+        // استخراج اليوم والشهر الهجري فقط للعروض الضيقة
+        function getHijriDayMonth(dateObj) {
+            try {
+                const formatter = new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura', {
+                    day: 'numeric',
+                    month: 'long'
+                });
+                return formatter.format(dateObj);
+            } catch (e) {
+                return '';
+            }
+        }
+
+        // دالة المساعدة لتحويل التواريخ إلى YYYY-MM-DD لتسهيل التعامل مع الـ inputs والـ events
+        function formatDateToYYYYMMDD(date) {
+            const y = date.getFullYear();
+            const m = String(date.getMonth() + 1).padStart(2, '0');
+            const d = String(date.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        // حفظ المواعيد في الذاكرة المحلية المتصفح
+        function saveEventsToStorage() {
+            localStorage.setItem('smart_calendar_events', JSON.stringify(state.events));
+        }
+
+        // تصفية المواعيد لليوم المعين
+        function getEventsForDate(dateStr) {
+            return state.events.filter(ev => ev.date === dateStr).sort((a,b) => a.startTime.localeCompare(b.startTime));
+        }
+
+        // ----------------- الدالة الرئيسية لبناء العرض الفعلي للتقويم -----------------
+        function renderCalendar() {
+            updateActiveViewTabs();
+            const workspace = document.getElementById('calendar-workspace');
+            workspace.innerHTML = ''; // تفريغ
+
+            const viewTitle = document.getElementById('current-view-title');
+
+            if (state.currentView === 'day') {
+                renderDayView(workspace, viewTitle);
+            } else if (state.currentView === 'week') {
+                renderWeekView(workspace, viewTitle);
+            } else if (state.currentView === 'month') {
+                renderMonthView(workspace, viewTitle);
+            } else if (state.currentView === 'duration') {
+                renderDurationView(workspace, viewTitle);
+            }
+        }
+
+        // 1. عرض اليوم (Day View)
+        function renderDayView(container, titleEl) {
+            const date = state.selectedDate;
+            const dateStr = formatDateToYYYYMMDD(date);
+            const dual = formatDateDual(date);
+            
+            titleEl.innerHTML = `<span class="text-indigo-900">${dual.gregString}</span> <span class="mx-1 text-slate-300">/</span> <span class="text-emerald-700">${dual.hijriString}</span>`;
+
+            // التحقق إن كان خارج النطاق المحدد للموقع
+            const isOutOfRange = isDateOutOfRange(date);
+
+            let html = `
+                <div class="space-y-6">
+                    ${isOutOfRange ? `
+                    <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-amber-800 text-sm font-semibold flex items-center gap-2">
+                        ⚠️ هذا اليوم يقع خارج النطاق الزمني المحدد للتقويم الأصلي.
+                    </div>` : ''}
+                    
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                        <!-- معلومات اليوم -->
+                        <div class="lg:col-span-4 bg-gradient-to-br from-indigo-900 to-slate-950 text-white rounded-3xl p-6 flex flex-col justify-between shadow-md">
+                            <div>
+                                <span class="bg-white/10 px-3 py-1 rounded-full text-xs font-bold text-indigo-300">${dual.weekday}</span>
+                                <h4 class="text-4xl font-extrabold mt-4">${date.getDate()}</h4>
+                                <p class="text-lg text-indigo-200 font-semibold mt-1">${ARABIC_MONTHS[date.getMonth()]} ${date.getFullYear()}</p>
+                                
+                                <div class="mt-6 pt-6 border-t border-white/10 space-y-2">
+                                    <p class="text-xs text-indigo-300 font-bold">التاريخ الهجري المقابل:</p>
+                                    <p class="text-xl font-bold text-emerald-400">${dual.hijriString}</p>
+                                </div>
+                            </div>
+                            
+                            <div class="mt-8 pt-4 border-t border-white/10">
+                                <button onclick="openAddEventModal('${dateStr}')" class="w-full bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold py-3 px-4 rounded-xl shadow transition flex items-center justify-center gap-2">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                                    </svg>
+                                    إضافة موعد لهذا اليوم
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- جدول ساعات اليوم والخط الزمني -->
+                        <div class="lg:col-span-8 bg-slate-50/50 rounded-3xl border border-slate-200/80 p-4">
+                            <h5 class="text-sm font-black text-slate-600 mb-4 px-2">الجدول الساعي لمواعيد اليوم:</h5>
+                            <div class="space-y-2 max-h-[500px] overflow-y-auto pr-1">
+            `;
+
+            const events = getEventsForDate(dateStr);
+
+            if (events.length === 0) {
+                html += `
+                    <div class="flex flex-col items-center justify-center py-16 text-slate-400">
+                        <svg class="w-12 h-12 text-slate-300 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        <p class="text-sm font-semibold">لا توجد مواعيد مجدولة في هذا اليوم.</p>
+                        <button onclick="openAddEventModal('${dateStr}')" class="mt-3 text-xs text-indigo-600 font-bold hover:underline">أضف موعدك الأول الآن</button>
+                    </div>
+                `;
+            } else {
+                events.forEach(ev => {
+                    const colors = COLOR_MAP[ev.color] || COLOR_MAP.indigo;
+                    html += `
+                        <div onclick="showEventDetails('${ev.id}')" class="group cursor-pointer ${colors.lightBg} border-r-4 ${colors.border} ${colors.lightBorder} rounded-2xl p-4 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 hover:shadow-md transition-all duration-150">
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <span class="inline-block w-2.5 h-2.5 rounded-full ${colors.bg}"></span>
+                                    <span class="text-xs font-bold ${colors.lightText}">${formatTime(ev.startTime)} - ${formatTime(ev.endTime)}</span>
+                                </div>
+                                <h4 class="text-base font-extrabold text-slate-900 mt-1 group-hover:text-indigo-950 transition">${ev.title}</h4>
+                                ${ev.notes ? `<p class="text-xs text-slate-500 mt-1 line-clamp-1">${ev.notes}</p>` : ''}
+                            </div>
+                            
+                            <div class="flex gap-2 self-stretch sm:self-auto justify-end">
+                                <span class="bg-white/80 border border-slate-200/60 text-slate-600 px-3 py-1 rounded-lg text-xs font-bold">
+                                    ${getHijriDayMonth(date)}
+                                </span>
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+
+            html += `
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            container.innerHTML = html;
+        }
+
+        // 2. عرض الأسبوع (Week View) - يبدأ من الأحد
+        function renderWeekView(container, titleEl) {
+            // حساب بداية الأسبوع الحالي (الأحد)
+            const refDate = new Date(state.selectedDate);
+            const currentDayIndex = refDate.getDay(); // 0 للأحد، 1 للاثنين، إلخ
+            
+            const startOfWeek = new Date(refDate);
+            startOfWeek.setDate(refDate.getDate() - currentDayIndex);
+
+            const endOfWeek = new Date(startOfWeek);
+            endOfWeek.setDate(startOfWeek.getDate() + 6);
+
+            const startDual = formatDateDual(startOfWeek);
+            const endDual = formatDateDual(endOfWeek);
+
+            titleEl.innerHTML = `<span class="text-xs block text-slate-400 font-bold mb-1">أسبوع الأحد ${startOfWeek.getDate()} ${ARABIC_MONTHS[startOfWeek.getMonth()]}</span> <span class="text-sm font-black text-indigo-950">من ${startOfWeek.getDate()} ${ARABIC_MONTHS[startOfWeek.getMonth()]} إلى ${endOfWeek.getDate()} ${ARABIC_MONTHS[endOfWeek.getMonth()]} (${endOfWeek.getFullYear()})</span>`;
+
+            let html = `
+                <div class="space-y-4">
+                    <div class="grid grid-cols-1 md:grid-cols-7 gap-4">
+            `;
+
+            // توليد الـ 7 أيام للأسبوع
+            for (let i = 0; i < 7; i++) {
+                const dayDate = new Date(startOfWeek);
+                dayDate.setDate(startOfWeek.getDate() + i);
+                const dayDateStr = formatDateToYYYYMMDD(dayDate);
+                const isToday = formatDateToYYYYMMDD(new Date()) === dayDateStr;
+                const isOutOfRange = isDateOutOfRange(dayDate);
+                const isSelected = formatDateToYYYYMMDD(state.selectedDate) === dayDateStr;
+
+                const dayEvents = getEventsForDate(dayDateStr);
+
+                html += `
+                    <div class="bg-slate-50/50 rounded-2xl border ${isSelected ? 'border-indigo-500 shadow-md ring-2 ring-indigo-500/10' : (isToday ? 'border-emerald-500 shadow-sm' : 'border-slate-200')} p-4.5 flex flex-col min-h-[300px] hover:shadow-md transition-all duration-150">
+                        <!-- ترويسة اليوم -->
+                        <div class="border-b border-slate-200/80 pb-2 mb-3">
+                            <div class="flex justify-between items-center">
+                                <span class="text-xs font-extrabold ${isToday ? 'text-emerald-600' : 'text-slate-500'}">${ARABIC_WEEKDAYS[i]}</span>
+                                ${isToday ? `<span class="bg-emerald-100 text-emerald-800 text-[10px] font-black px-1.5 py-0.5 rounded">اليوم</span>` : ''}
+                            </div>
+                            <div class="flex items-baseline gap-1 mt-1">
+                                <span class="text-lg font-black text-slate-900">${dayDate.getDate()}</span>
+                                <span class="text-[10px] font-bold text-slate-400">${ARABIC_MONTHS[dayDate.getMonth()]}</span>
+                            </div>
+                            <!-- التاريخ الهجري المصغر -->
+                            <div class="text-[10px] text-emerald-700 font-bold bg-emerald-50 py-0.5 px-1.5 rounded inline-block mt-1">
+                                🕌 ${getHijriDayMonth(dayDate)}
+                            </div>
+                        </div>
+
+                        <!-- قائمة المواعيد لليوم -->
+                        <div class="flex-1 space-y-1.5 overflow-y-auto max-h-[220px]">
+                `;
+
+                if (dayEvents.length === 0) {
+                    html += `
+                        <div class="h-full flex flex-col items-center justify-center py-8 text-slate-300">
+                            <span class="text-[10px] font-bold text-slate-400">لا مواعيد</span>
+                        </div>
+                    `;
+                } else {
+                    dayEvents.forEach(ev => {
+                        const colors = COLOR_MAP[ev.color] || COLOR_MAP.indigo;
+                        html += `
+                            <div onclick="showEventDetails('${ev.id}')" class="group cursor-pointer ${colors.lightBg} border-r-2 ${colors.border} ${colors.lightBorder} p-2 rounded-xl hover:shadow transition-all duration-100 text-right">
+                                <div class="text-[9px] font-extrabold ${colors.lightText} flex justify-between items-center">
+                                    <span>🕒 ${ev.startTime}</span>
+                                </div>
+                                <h5 class="text-xs font-black text-slate-800 truncate mt-0.5 group-hover:text-indigo-900">${ev.title}</h5>
+                            </div>
+                        `;
+                    });
+                }
+
+                html += `
+                        </div>
+
+                        <!-- زر الإضافة السريعة -->
+                        <div class="mt-3 pt-2 border-t border-slate-100">
+                            <button onclick="openAddEventModal('${dayDateStr}')" class="w-full text-center text-[11px] font-black py-1.5 rounded-lg text-indigo-600 hover:bg-indigo-50 transition border border-dashed border-indigo-200">
+                                + موعد جديد
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+
+            html += `
+                    </div>
+                </div>
+            `;
+
+            container.innerHTML = html;
+        }
+
+        // 3. عرض الشهر (Month View) - يدعم البداية من يوم الأحد
+        function renderMonthView(container, titleEl) {
+            const date = state.selectedDate;
+            const year = date.getFullYear();
+            const month = date.getMonth();
+
+            titleEl.innerHTML = `<span class="text-xl font-extrabold text-indigo-950">${ARABIC_MONTHS[month]} ${year}</span>`;
+
+            // حساب اليوم الأول في الشهر لمعرفة الفراغات السابقة في الشبكة
+            const firstDay = new Date(year, month, 1);
+            const startDayIndex = firstDay.getDay(); // 0 للأحد، 1 للاثنين...
+
+            // عدد أيام الشهر الحالي
+            const numDaysInMonth = new Date(year, month + 1, 0).getDate();
+
+            let html = `
+                <div class="space-y-4">
+                    <!-- أسماء الأيام تبدأ من الأحد -->
+                    <div class="grid grid-cols-7 gap-1 md:gap-2 text-center border-b border-slate-200 pb-2">
+                        ${ARABIC_WEEKDAYS.map((day, idx) => `
+                            <div class="text-xs md:text-sm font-extrabold ${idx === 0 ? 'text-indigo-600' : 'text-slate-500'}">${day}</div>
+                        `).join('')}
+                    </div>
+
+                    <!-- شبكة أيام التقويم -->
+                    <div class="grid grid-cols-7 gap-1.5 md:gap-3">
+            `;
+
+            // 1. خلايا فارغة لتمثيل الأيام السابقة للشهر
+            for (let i = 0; i < startDayIndex; i++) {
+                html += `
+                    <div class="bg-slate-50 border border-slate-100 rounded-2xl min-h-[100px] opacity-20"></div>
+                `;
+            }
+
+            // 2. أيام الشهر الفعلي
+            for (let d = 1; d <= numDaysInMonth; d++) {
+                const currentDayDate = new Date(year, month, d);
+                const dateStr = formatDateToYYYYMMDD(currentDayDate);
+                const isToday = formatDateToYYYYMMDD(new Date()) === dateStr;
+                const isOutOfRange = isDateOutOfRange(currentDayDate);
+                const dayEvents = getEventsForDate(dateStr);
+
+                html += `
+                    <div class="bg-white rounded-2xl border ${isToday ? 'border-emerald-500 ring-2 ring-emerald-100' : 'border-slate-200/80'} ${isOutOfRange ? 'bg-slate-50/60 text-slate-400' : ''} p-2 md:p-3 min-h-[110px] md:min-h-[130px] flex flex-col justify-between hover:shadow-md transition duration-150 relative">
+                        <div>
+                            <!-- الأرقام والتواريخ المزدوجة باليوم -->
+                            <div class="flex justify-between items-start">
+                                <span class="w-6 h-6 rounded-full flex items-center justify-center font-black text-sm md:text-base ${isToday ? 'bg-emerald-500 text-white' : 'text-slate-800'}">${d}</span>
+                                <span class="text-[9px] md:text-[11px] font-bold text-emerald-700 bg-emerald-50 px-1 rounded">
+                                    ${getHijriDayMonth(currentDayDate).split(' ')[0]}
+                                </span>
+                            </div>
+                            
+                            <!-- اسم الشهر الهجري بشكل عائم خفيف في زاوية اليوم الأول بالشهر الهجري -->
+                            <div class="text-[8px] font-extrabold text-emerald-800 text-left mt-0.5 truncate">
+                                ${getHijriDayMonth(currentDayDate).split(' ').slice(1).join(' ')}
+                            </div>
+
+                            <!-- قائمة المواعيد المصغرة (تظهر كحد أقصى 2 في اليوم ويوجد زر للمزيد) -->
+                            <div class="mt-2 space-y-1 max-h-[60px] md:max-h-[80px] overflow-y-auto">
+                `;
+
+                dayEvents.slice(0, 3).forEach(ev => {
+                    const colors = COLOR_MAP[ev.color] || COLOR_MAP.indigo;
+                    html += `
+                        <div onclick="showEventDetails('${ev.id}')" class="group cursor-pointer ${colors.lightBg} border-r-2 ${colors.border} ${colors.lightBorder} px-1.5 py-0.5 rounded text-[10px] font-bold truncate ${colors.lightText} hover:shadow-xs transition duration-75">
+                            ${ev.startTime} - ${ev.title}
+                        </div>
+                    `;
+                });
+
+                if (dayEvents.length > 3) {
+                    html += `
+                        <button onclick="switchToDayViewDirect('${dateStr}')" class="w-full text-center text-[9px] text-indigo-600 font-extrabold block hover:underline">
+                            + ${dayEvents.length - 3} مواعيد أخرى
+                        </button>
+                    `;
+                }
+
+                html += `
+                            </div>
+                        </div>
+
+                        <!-- إضافة سريعة -->
+                        <div class="mt-2 flex justify-end">
+                            <button onclick="openAddEventModal('${dateStr}')" class="w-5 h-5 rounded-full bg-slate-100 hover:bg-indigo-50 text-slate-500 hover:text-indigo-600 flex items-center justify-center text-xs font-bold transition">
+                                +
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+
+            // 3. خلايا فارغة لتكملة الصف الأخير بالشبكة إن لزم الأمر
+            const totalCells = startDayIndex + numDaysInMonth;
+            const remaining = totalCells % 7;
+            if (remaining > 0) {
+                const fillCount = 7 - remaining;
+                for (let i = 0; i < fillCount; i++) {
+                    html += `
+                        <div class="bg-slate-50 border border-slate-100 rounded-2xl min-h-[100px] opacity-20"></div>
+                    `;
+                }
+            }
+
+            html += `
+                    </div>
+                </div>
+            `;
+
+            container.innerHTML = html;
+        }
+
+        // 4. عرض المدة كاملة (Full Duration Timeline View)
+        function renderDurationView(container, titleEl) {
+            const start = new Date(state.startDate);
+            const end = new Date(state.endDate);
+
+            titleEl.innerHTML = `<span class="text-indigo-950 font-black">كامل المدى الزمني للتقويم المختار</span>`;
+
+            // توليد جدول زمني مفصل لجميع الشهور الواقعة ضمن النطاق الزمني
+            let html = `
+                <div class="space-y-8">
+                    <div class="bg-indigo-50 border border-indigo-100 rounded-3xl p-5 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                        <div>
+                            <h4 class="font-extrabold text-indigo-950">مخطط وجدول زمني كامل المدى المختار</h4>
+                            <p class="text-xs text-indigo-700 mt-1">يتم هنا سرد جميع المواعيد المجدولة مرتبة زمنياً طوال هذه الفترة الممتدة.</p>
+                        </div>
+                        <div class="bg-white px-4 py-2 rounded-xl text-xs font-bold text-slate-600 border border-indigo-200">
+                            عدد المواعيد الكلية: <span class="text-indigo-900 text-sm font-black" id="total-duration-events-count">0</span> موعد
+                        </div>
+                    </div>
+
+                    <div class="relative border-r-2 border-slate-200 pr-6 space-y-6">
+            `;
+
+            // الحصول على قائمة الأيام الفردية ضمن النطاق التي تحتوي على فعاليات ومواعيد
+            let currentPointer = new Date(start);
+            let hasAnyEvents = false;
+            let eventsCounter = 0;
+
+            while (currentPointer <= end) {
+                const dateStr = formatDateToYYYYMMDD(currentPointer);
+                const dayEvents = getEventsForDate(dateStr);
+
+                if (dayEvents.length > 0) {
+                    hasAnyEvents = true;
+                    eventsCounter += dayEvents.length;
+                    const dual = formatDateDual(currentPointer);
+                    const isToday = formatDateToYYYYMMDD(new Date()) === dateStr;
+
+                    html += `
+                        <!-- نقطة تاريخية على الخط الزمني -->
+                        <div class="relative">
+                            <!-- العلامة الدائرية للخط الزمني -->
+                            <div class="absolute -right-[31px] top-1.5 w-4.5 h-4.5 rounded-full border-4 border-white ${isToday ? 'bg-emerald-500 ring-4 ring-emerald-100' : 'bg-indigo-600'}"></div>
+                            
+                            <!-- العنوان لليوم -->
+                            <div class="flex flex-col sm:flex-row sm:items-center gap-2 mb-3">
+                                <h5 class="text-base font-extrabold text-indigo-950">${dual.gregString}</h5>
+                                <span class="hidden sm:inline text-slate-300">|</span>
+                                <span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full self-start">
+                                    🕌 ${dual.hijriString}
+                                </span>
+                                ${isToday ? `<span class="bg-emerald-100 text-emerald-800 text-[10px] font-black px-2 py-0.5 rounded-full self-start">اليوم الحالى</span>` : ''}
+                            </div>
+
+                            <!-- المواعيد المرتبطة بهذا اليوم -->
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    `;
+
+                    dayEvents.forEach(ev => {
+                        const colors = COLOR_MAP[ev.color] || COLOR_MAP.indigo;
+                        html += `
+                            <div onclick="showEventDetails('${ev.id}')" class="group cursor-pointer bg-white hover:bg-slate-50 border ${colors.lightBorder} rounded-2xl p-4 shadow-sm hover:shadow-md transition-all duration-150 flex flex-col justify-between">
+                                <div>
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="inline-flex items-center gap-1.5 text-xs font-bold ${colors.lightText} ${colors.lightBg} px-2.5 py-0.5 rounded-full">
+                                            🕒 ${formatTime(ev.startTime)} - ${formatTime(ev.endTime)}
+                                        </span>
+                                        <span class="w-3 h-3 rounded-full ${colors.bg}"></span>
+                                    </div>
+                                    <h6 class="text-sm font-black text-slate-900 mt-2.5 group-hover:text-indigo-950 transition">${ev.title}</h6>
+                                    ${ev.notes ? `<p class="text-xs text-slate-500 mt-1 line-clamp-2">${ev.notes}</p>` : ''}
+                                </div>
+                            </div>
+                        `;
+                    });
+
+                    html += `
+                            </div>
+                        </div>
+                    `;
+                }
+
+                // الانتقال لليوم التالي
+                currentPointer.setDate(currentPointer.getDate() + 1);
+            }
+
+            if (!hasAnyEvents) {
+                html += `
+                    <div class="text-center py-16 text-slate-400">
+                        <svg class="w-16 h-16 text-slate-200 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+                        </svg>
+                        <p class="text-base font-extrabold text-slate-500">لم يتم تحديد مواعيد خلال المدى الزمني الحالي.</p>
+                        <p class="text-xs text-slate-400 mt-1">اضغط على زر "إضافة موعد جديد" في الأعلى للبدء بجدولة خطتك بالكامل.</p>
+                    </div>
+                `;
+            }
+
+            html += `
+                    </div>
+                </div>
+            `;
+
+            container.innerHTML = html;
+            
+            // تحديث عداد المواعيد الكلية
+            const countEl = document.getElementById('total-duration-events-count');
+            if (countEl) countEl.innerText = eventsCounter;
+        }
+
+        // دالة مساعدة لتوجيه المستخدم فوراً لعرض اليوم المختار عند النقر على خيار المواعيد الكثيرة
+        function switchToDayViewDirect(dateStr) {
+            state.selectedDate = new Date(dateStr);
+            state.currentView = 'day';
+            renderCalendar();
+        }
+
+        // التحقق من كون اليوم يقع خارج النطاق الفعلي المعين
+        function isDateOutOfRange(dateObj) {
+            const start = new Date(state.startDate);
+            const end = new Date(state.endDate);
+            // تصفير الساعات للمقارنة الدقيقة
+            start.setHours(0,0,0,0);
+            end.setHours(0,0,0,0);
+            const check = new Date(dateObj);
+            check.setHours(0,0,0,0);
+
+            return check < start || check > end;
+        }
+
+        // تنسيق الوقت للنسق العربي الصباحي والمسائي
+        function formatTime(timeStr) {
+            if (!timeStr) return '';
+            const parts = timeStr.split(':');
+            let hours = parseInt(parts[0], 10);
+            const minutes = parts[1];
+            const ampm = hours >= 12 ? 'م' : 'ص';
+            hours = hours % 12;
+            hours = hours ? hours : 12; // الساعة 0 تصبح 12
+            return `${hours}:${minutes} ${ampm}`;
+        }
+
+        // ----------------- دوال النوافذ المنبثقة (Modals) والمواعيد -----------------
+
+        // فتح نافذة إضافة الموعد
+        function openAddEventModal(prefilledDate = '') {
+            document.getElementById('event-id').value = '';
+            document.getElementById('event-form').reset();
+            document.getElementById('modal-title').innerText = "إضافة موعد جديد";
+            
+            const dateInput = document.getElementById('event-date');
+            
+            // تعيين التاريخ تلقائياً
+            if (prefilledDate) {
+                dateInput.value = prefilledDate;
+            } else {
+                dateInput.value = state.startDate; // القيمة المفتوحة هي بداية المدى
+            }
+
+            // إخفاء التحذيرات المؤقتة
+            document.getElementById('modal-validation-warning').classList.add('hidden');
+
+            const modal = document.getElementById('event-modal');
+            modal.classList.remove('hidden');
+            // استمع لتغيير التاريخ لإعطاء تحذير عند الخروج عن المدى
+            dateInput.onchange = checkModalDateBoundary;
+            checkModalDateBoundary();
+        }
+
+        // إغلاق مودال الإضافة
+        function closeEventModal() {
+            document.getElementById('event-modal').classList.add('hidden');
+        }
+
+        // فحص تفاعلي لتاريخ الموعد داخل المودال لتحذير المستخدم إن كان خارج النطاق المولد
+        function checkModalDateBoundary() {
+            const inputVal = document.getElementById('event-date').value;
+            const warningBox = document.getElementById('modal-validation-warning');
+            if (!inputVal) return;
+
+            const checkDate = new Date(inputVal);
+            if (isDateOutOfRange(checkDate)) {
+                warningBox.classList.remove('hidden');
+            } else {
+                warningBox.classList.add('hidden');
+            }
+        }
+
+        // حفظ أو تعديل الموعد
+        function saveEvent(e) {
+            e.preventDefault();
+
+            const id = document.getElementById('event-id').value;
+            const title = document.getElementById('event-title').value.trim();
+            const date = document.getElementById('event-date').value;
+            const startTime = document.getElementById('event-start-time').value;
+            const endTime = document.getElementById('event-end-time').value;
+            const color = document.getElementById('event-color').value;
+            const notes = document.getElementById('event-notes').value.trim();
+
+            if (startTime > endTime) {
+                showSimpleAlert("خطأ: يجب أن يكون وقت البدء قبل وقت الانتهاء.");
+                return;
+            }
+
+            // تحقق إن كان التاريخ خارج النطاق المحدد للمدى لتعديله والامتداد تلقائياً لراحة المستخدم
+            const checkDate = new Date(date);
+            let checkRangeModified = false;
+
+            if (isDateOutOfRange(checkDate)) {
+                const currentStart = new Date(state.startDate);
+                const currentEnd = new Date(state.endDate);
+
+                if (checkDate < currentStart) {
+                    state.startDate = date;
+                    document.getElementById('start-date').value = date;
+                    checkRangeModified = true;
+                } else if (checkDate > currentEnd) {
+                    state.endDate = date;
+                    document.getElementById('end-date').value = date;
+                    checkRangeModified = true;
+                }
+            }
+
+            if (id) {
+                // تعديل موعد قائم
+                const index = state.events.findIndex(ev => ev.id === id);
+                if (index !== -1) {
+                    state.events[index] = { id, title, date, startTime, endTime, color, notes };
+                }
+            } else {
+                // إضافة موعد جديد كلياً
+                const newId = 'ev-' + Date.now();
+                state.events.push({ id: newId, title, date, startTime, endTime, color, notes });
+            }
+
+            // حفظ وإعادة بناء
+            saveEventsToStorage();
+            closeEventModal();
+            
+            if (checkRangeModified) {
+                localStorage.setItem('smart_calendar_start', state.startDate);
+                localStorage.setItem('smart_calendar_end', state.endDate);
+                updateRangeUI();
+            }
+
+            // التوجه التلقائي للتاريخ المضاف لرؤيته مباشرة بالعرض الأنسب
+            state.selectedDate = new Date(date);
+            renderCalendar();
+        }
+
+        // فتح وعرض تفاصيل الموعد وخيارات التصدير المتطورة
+        function showEventDetails(eventId) {
+            const ev = state.events.find(e => e.id === eventId);
+            if (!ev) return;
+
+            const dual = formatDateDual(new Date(ev.date));
+
+            // ملء البيانات في الواجهة
+            document.getElementById('details-title').innerText = ev.title;
+            document.getElementById('details-greg-date').innerText = dual.gregString;
+            document.getElementById('details-hijri-date').innerText = dual.hijriString;
+            document.getElementById('details-time-range').innerText = `من الساعة ${formatTime(ev.startTime)} إلى الساعة ${formatTime(ev.endTime)}`;
+            
+            if (ev.notes) {
+                document.getElementById('details-notes').innerText = ev.notes;
+                document.getElementById('details-notes-box').classList.remove('hidden');
+            } else {
+                document.getElementById('details-notes-box').classList.add('hidden');
+            }
+
+            // تكييف لون الترويسة حسب فئة اللون الخاصة بالموعد
+            const colors = COLOR_MAP[ev.color] || COLOR_MAP.indigo;
+            const headerEl = document.getElementById('details-header');
+            headerEl.className = `${colors.bg} p-6 text-white relative transition-all duration-300`;
+
+            const badgeEl = document.getElementById('details-color-badge');
+            badgeEl.innerText = ev.color === 'rose' ? 'عاجل وهام' : (ev.color === 'emerald' ? 'موعد حيوي' : 'موعد مجدول');
+
+            // إعداد روابط التصدير السريعة
+            // 1. تصدير لتقويم جوجل
+            const googleUrl = getGoogleCalendarUrl(ev);
+            const btnGoogle = document.getElementById('btn-export-google');
+            btnGoogle.setAttribute('href', googleUrl);
+
+            // 2. تصدير لتقويم الماك والآيفون (ICS) عبر تنزيل فوري
+            const btnMac = document.getElementById('btn-export-mac');
+            btnMac.onclick = function() {
+                downloadICSFile(ev);
+            };
+
+            // إعداد أزرار الحذف والتعديل المخصصة داخل تفاصيل الموعد
+            document.getElementById('btn-delete-event').onclick = function() {
+                deleteEventDirect(ev.id);
+            };
+            document.getElementById('btn-edit-event').onclick = function() {
+                closeDetailsModal();
+                triggerEditEvent(ev);
+            };
+
+            // فتح المودال التفصيلي
+            document.getElementById('event-details-modal').classList.remove('hidden');
+        }
+
+        // إغلاق مودال التفاصيل
+        function closeDetailsModal() {
+            document.getElementById('event-details-modal').classList.add('hidden');
+        }
+
+        // حذف الموعد مع رسالة تأكيد لطيفة مخصصة
+        function deleteEventDirect(eventId) {
+            const confirmed = confirm("هل أنت متأكد من رغبتك في حذف هذا الموعد نهائياً من التقويم المجدول؟");
+            if (confirmed) {
+                state.events = state.events.filter(ev => ev.id !== eventId);
+                saveEventsToStorage();
+                closeDetailsModal();
+                renderCalendar();
+            }
+        }
+
+        // تعديل موعد قائم
+        function triggerEditEvent(ev) {
+            openAddEventModal();
+            document.getElementById('event-id').value = ev.id;
+            document.getElementById('event-title').value = ev.title;
+            document.getElementById('event-date').value = ev.date;
+            document.getElementById('event-start-time').value = ev.startTime;
+            document.getElementById('event-end-time').value = ev.endTime;
+            document.getElementById('event-color').value = ev.color;
+            document.getElementById('event-notes').value = ev.notes || '';
+            document.getElementById('modal-title').innerText = "تعديل الموعد المختار";
+        }
+
+        // ----------------- خوارزميات تصدير المواعيد لـ Google و Mac -----------------
+
+        // توليد رابط مخصص للتصدير السريع لتقويم قوقل
+        function getGoogleCalendarUrl(event) {
+            // تنسيق التاريخ المطلوب لقوقل: YYYYMMDDTHHMMSSZ (أو التوقيت المحلي للمستخدم)
+            const dateClean = event.date.replace(/-/g, '');
+            const startClean = event.startTime.replace(/:/g, '') + '00';
+            const endClean = event.endTime.replace(/:/g, '') + '00';
+
+            const startUTC = `${dateClean}T${startClean}`;
+            const endUTC = `${dateClean}T${endClean}`;
+
+            const details = `${event.notes || ''}\n\nتم توليد هذا الموعد بواسطة تقويم المدى الذكي (هجري وميلادي)`;
+
+            return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(event.title)}&dates=${startUTC}/${endUTC}&details=${encodeURIComponent(details)}&sf=true&output=xml`;
+        }
+
+        // توليد وتحميل ملف .ics المتوافق تماماً مع أجهزة الماك والأبل والآوتلوك
+        function downloadICSFile(event) {
+            const dateClean = event.date.replace(/-/g, '');
+            const startClean = event.startTime.replace(/:/g, '') + '00';
+            const endClean = event.endTime.replace(/:/g, '') + '00';
+
+            const timestamp = new Date().toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+
+            const icsContent = [
+                'BEGIN:VCALENDAR',
+                'VERSION:2.0',
+                'PRODID:-//Smart Calendar Generator//AR',
+                'CALSCALE:GREGORIAN',
+                'METHOD:PUBLISH',
+                'BEGIN:VEVENT',
+                `UID:event-${event.id}@smartcalendar.com`,
+                `DTSTAMP:${timestamp}`,
+                `DTSTART:${dateClean}T${startClean}`,
+                `DTEND:${dateClean}T${endClean}`,
+                `SUMMARY:${event.title}`,
+                `DESCRIPTION:${event.notes || ''}`,
+                'STATUS:CONFIRMED',
+                'END:VEVENT',
+                'END:VCALENDAR'
+            ].join('\r\n');
+
+            // إنشاء ملف تظاهري للتنزيل التلقائي بالمتصفح بأمان تام
+            const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
+            const link = document.createElement('a');
+            
+            // استخدام الطريقة المتوافقة والمضمونة داخل الـ frames
+            const url = URL.createObjectURL(blob);
+            link.setAttribute('href', url);
+            link.setAttribute('download', `${event.title.replace(/\s+/g, '_')}_تقويم.ics`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // دالة لعرض رسائل التنبيهات المخصصة عوضاً عن alert() لجمال التصميم
+        function showSimpleAlert(message) {
+            // نستخدم آلية إشعار مرنة أو نافذة مخصصة
+            const alertContainer = document.createElement('div');
+            alertContainer.className = "fixed bottom-5 right-5 left-5 md:left-auto md:w-96 bg-slate-900 text-white p-4 rounded-2xl shadow-2xl z-50 flex items-center justify-between border border-slate-700 animate-bounce";
+            alertContainer.innerHTML = `
+                <div class="flex items-center gap-2">
+                    <span class="text-emerald-400 font-bold">ℹ️</span>
+                    <p class="text-xs font-bold text-slate-100">${message}</p>
+                </div>
+                <button class="text-slate-400 hover:text-white font-bold text-sm px-2">إغلاق</button>
+            `;
+            document.body.appendChild(alertContainer);
+            
+            const closeBtn = alertContainer.querySelector('button');
+            closeBtn.onclick = () => alertContainer.remove();
+            
+            // إغلاق تلقائي بعد 5 ثوان
+            setTimeout(() => {
+                if (document.body.contains(alertContainer)) {
+                    alertContainer.remove();
+                }
+            }, 5000);
+        }
+    </script>
+</body>
+</html>
